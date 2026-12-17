@@ -1,0 +1,17 @@
+{
+  "name": "last-ride-beyond-the-horizon",
+  "version": "1.0.0",
+  "description": "LAST RIDE: BEYOND THE HORIZON - 2D Motorcycle Adventure Racing Game",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "phaser": "^3.88.2"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}
