@@ -88,7 +88,10 @@ retryBtn?.addEventListener('click', () => {
 const gameContainer = document.getElementById('game-container');
 gameContainer?.classList.add('input-locked');
 
-async function launchGame(mode = 'auto') {
+async function launchGame(mode = 'auto', event = null) {
+  event?.preventDefault?.();
+  event?.stopPropagation?.();
+
   if (mode === 'mobile') {
     saveSystem.updateSetting('touchMode', 'always');
   } else if (mode === 'desktop') {
@@ -97,15 +100,19 @@ async function launchGame(mode = 'auto') {
 
   const game = bootLastRideGame();
   gameContainer?.classList.add('input-locked');
+
+  // Defer hiding the overlay past the current pointerup/click event frame so Phaser never sees it
+  setTimeout(() => {
+    landingScreen?.classList.add('hidden');
+    requestAnimationFrame(() => {
+      game?.scale?.updateBounds?.();
+      game?.scale?.refresh?.();
+    });
+  }, 160);
+
   setTimeout(() => {
     gameContainer?.classList.remove('input-locked');
-  }, 380);
-
-  landingScreen?.classList.add('hidden');
-  requestAnimationFrame(() => {
-    game?.scale?.updateBounds?.();
-    game?.scale?.refresh?.();
-  });
+  }, 420);
 
   if (mode === 'mobile') {
     Promise.resolve()
@@ -115,9 +122,9 @@ async function launchGame(mode = 'auto') {
   }
 }
 
-document.getElementById('btn-play-now')?.addEventListener('click', () => launchGame('auto'));
-document.getElementById('btn-mobile-ver')?.addEventListener('click', () => launchGame('mobile'));
-document.getElementById('btn-desktop-ver')?.addEventListener('click', () => launchGame('desktop'));
+document.getElementById('btn-play-now')?.addEventListener('click', (e) => launchGame('auto', e));
+document.getElementById('btn-mobile-ver')?.addEventListener('click', (e) => launchGame('mobile', e));
+document.getElementById('btn-desktop-ver')?.addEventListener('click', (e) => launchGame('desktop', e));
 
 document.getElementById('btn-fullscreen')?.addEventListener('click', async () => {
   try {
