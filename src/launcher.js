@@ -99,20 +99,14 @@ async function launchGame(mode = 'auto', event = null) {
   }
 
   const game = bootLastRideGame();
-  gameContainer?.classList.add('input-locked');
-
-  // Defer hiding the overlay past the current pointerup/click event frame so Phaser never sees it
-  setTimeout(() => {
-    landingScreen?.classList.add('hidden');
-    requestAnimationFrame(() => {
-      game?.scale?.updateBounds?.();
-      game?.scale?.refresh?.();
-    });
-  }, 160);
+  landingScreen?.classList.add('hidden');
+  window.dispatchEvent(new CustomEvent('last-ride-launched'));
 
   setTimeout(() => {
     gameContainer?.classList.remove('input-locked');
-  }, 420);
+    game?.scale?.updateBounds?.();
+    game?.scale?.refresh?.();
+  }, 360);
 
   if (mode === 'mobile') {
     Promise.resolve()

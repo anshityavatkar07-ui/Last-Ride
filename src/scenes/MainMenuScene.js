@@ -16,6 +16,21 @@ export class MainMenuScene extends Phaser.Scene {
     fadeInScene(this);
     audioSystem.stopEngine();
 
+    // Prevent any landing-screen click from bleeding through into MainMenuScene buttons
+    const landing = document.getElementById('landing-screen');
+    if (landing && !landing.classList.contains('hidden')) {
+      this.input.enabled = false;
+      window.addEventListener(
+        'last-ride-launched',
+        () => {
+          setTimeout(() => {
+            if (this.scene.isActive()) this.input.enabled = true;
+          }, 360);
+        },
+        { once: true }
+      );
+    }
+
     const bg = this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'menu_bg');
     bg.setDisplaySize(GAME_WIDTH * 1.04, GAME_HEIGHT * 1.04);
     this.tweens.add({
