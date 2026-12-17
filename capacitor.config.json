@@ -1,0 +1,13 @@
+{
+  "appId": "com.lastride.beyondthehorizon",
+  "appName": "LAST RIDE: Beyond the Horizon",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#111820"
+  }
+}

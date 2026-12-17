@@ -83,10 +83,13 @@ export class CameraSystem {
 
     this.cam.setZoom(Phaser.Math.Linear(this.cam.zoom, desiredZoom, Math.min(1, 4.5 * dt)));
 
-    // Speed / motion-blur streaks above 72% speed or during Nitro
-    const streakIntensity = bike.isNitroActive
-      ? 0.34
-      : (speedRatio > 0.72 ? (speedRatio - 0.72) * 0.75 : 0);
+    // Speed / motion-blur streaks above 72% speed or during Nitro (disabled on Low graphics)
+    const gfx = saveSystem.getData().settings.graphicsQuality || 'high';
+    const streakIntensity = gfx === 'low'
+      ? 0
+      : bike.isNitroActive
+        ? 0.34
+        : (speedRatio > 0.72 ? (speedRatio - 0.72) * 0.75 : 0);
 
     for (let i = 0; i < this.speedLines.length; i++) {
       const sl = this.speedLines[i];

@@ -27,11 +27,15 @@ class AudioSystem {
   }
 
   getSfxVol() {
-    return saveSystem.getData().settings.sfxVolume ?? 0.85;
+    const s = saveSystem.getData().settings;
+    if (s.muted) return 0;
+    return s.sfxVolume ?? 0.85;
   }
 
   getMusicVol() {
-    return saveSystem.getData().settings.musicVolume ?? 0.65;
+    const s = saveSystem.getData().settings;
+    if (s.muted) return 0;
+    return s.musicVolume ?? 0.65;
   }
 
   playClick() {

@@ -73,6 +73,9 @@ export class ResultScene extends Phaser.Scene {
     ).setOrigin(0.5);
 
     if (!this.victory) {
+      if (!this.isEndless) {
+        this.add.image(GAME_WIDTH / 2 - 360, 320, 'shadow07_garage').setScale(0.2).setAngle(-12).setAlpha(0.75).setTint(0x94a3b8);
+      }
       this.add.text(GAME_WIDTH / 2, 334, this.reason || 'Heavy impact damaged Shadow 07.', {
         fontFamily: FONTS.body,
         fontSize: '21px',
@@ -156,7 +159,7 @@ export class ResultScene extends Phaser.Scene {
       const hasNext = this.levelId < 15;
       if (hasNext) {
         const nextLv = getLevelById(this.levelId + 1);
-        createButton(this, GAME_WIDTH / 2 - 265, yBtn, 235, 62, 'NEXT LEVEL', () => {
+        createButton(this, GAME_WIDTH / 2 - 340, yBtn, 210, 62, 'NEXT LEVEL', () => {
           if (level.levelInChapter === 3) {
             fadeToScene(this, SCENE_KEYS.STORY, {
               mode: 'chapter_ending',
@@ -166,24 +169,28 @@ export class ResultScene extends Phaser.Scene {
           } else {
             fadeToScene(this, SCENE_KEYS.GAME, { levelId: nextLv.id });
           }
-        }, { primary: true, fontSize: 21 });
+        }, { primary: true, fontSize: 19 });
       } else {
-        createButton(this, GAME_WIDTH / 2 - 265, yBtn, 235, 62, 'FINALE STORY', () => {
+        createButton(this, GAME_WIDTH / 2 - 340, yBtn, 210, 62, 'FINALE STORY', () => {
           fadeToScene(this, SCENE_KEYS.STORY, {
             mode: 'chapter_ending',
             chapterId: 5,
             targetLevelId: 15
           });
-        }, { primary: true, fontSize: 20 });
+        }, { primary: true, fontSize: 19 });
       }
 
-      createButton(this, GAME_WIDTH / 2, yBtn, 230, 62, 'RETRY', () => {
+      createButton(this, GAME_WIDTH / 2 - 115, yBtn, 200, 62, 'RETRY', () => {
         fadeToScene(this, SCENE_KEYS.GAME, { levelId: this.levelId });
-      }, { fontSize: 21 });
+      }, { fontSize: 20 });
 
-      createButton(this, GAME_WIDTH / 2 + 265, yBtn, 230, 62, 'GARAGE', () => {
+      createButton(this, GAME_WIDTH / 2 + 115, yBtn, 200, 62, 'GARAGE', () => {
         fadeToScene(this, SCENE_KEYS.GARAGE);
-      }, { fontSize: 21 });
+      }, { fontSize: 20 });
+
+      createButton(this, GAME_WIDTH / 2 + 340, yBtn, 210, 62, 'LEVEL SELECT', () => {
+        fadeToScene(this, SCENE_KEYS.LEVEL_SELECT, { chapterId: level.chapterId });
+      }, { fontSize: 19 });
     } else {
       if (this.checkpointX) {
         createButton(this, GAME_WIDTH / 2 - 340, yBtn, 215, 62, 'CHECKPOINT', () => {

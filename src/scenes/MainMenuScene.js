@@ -1,10 +1,11 @@
 import Phaser from 'phaser';
 import { COLORS, FONTS, GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../config/constants.js';
+import { THEME } from '../config/theme.js';
 import { saveSystem } from '../systems/SaveSystem.js';
 import { audioSystem } from '../systems/AudioSystem.js';
 import { getLevelById } from '../data/levels.js';
 import { getChapterById } from '../data/chapters.js';
-import { createButton, createCoinBadge, fadeInScene, fadeToScene } from '../ui/UIHelper.js';
+import { createButton, createCoinBadge, createPanel, fadeInScene, fadeToScene } from '../ui/UIComponents.js';
 
 export class MainMenuScene extends Phaser.Scene {
   constructor() {
@@ -29,11 +30,11 @@ export class MainMenuScene extends Phaser.Scene {
     });
 
     const vignette = this.add.graphics();
-    vignette.fillGradientStyle(0x06090f, 0x06090f, 0x06090f, 0x06090f, 0.88, 0.15, 0.92, 0.25);
+    vignette.fillGradientStyle(0x111820, 0x111820, 0x111820, 0x111820, 0.9, 0.16, 0.94, 0.25);
     vignette.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
     const sunGlow = this.add.image(440, 260, 'soft_glow').setBlendMode(Phaser.BlendModes.ADD);
-    sunGlow.setScale(6.2).setTint(0xffaa44).setAlpha(0.32);
+    sunGlow.setScale(6.2).setTint(THEME.colors.racingOrange).setAlpha(0.32);
     this.tweens.add({
       targets: sunGlow,
       alpha: 0.46,
@@ -50,8 +51,8 @@ export class MainMenuScene extends Phaser.Scene {
         Phaser.Math.Between(40, GAME_WIDTH - 40),
         Phaser.Math.Between(40, GAME_HEIGHT - 40),
         Phaser.Math.FloatBetween(1.5, 3.8),
-        0xffd28a,
-        Phaser.Math.FloatBetween(0.12, 0.42)
+        THEME.colors.warmGold,
+        Phaser.Math.FloatBetween(0.14, 0.44)
       );
       this.motes.push({
         sprite: mote,
@@ -60,8 +61,8 @@ export class MainMenuScene extends Phaser.Scene {
       });
     }
 
-    const leftX = 130;
-    this.add.text(leftX, 92, 'A MOTORCYCLE ADVENTURE', {
+    const leftX = 120;
+    this.add.text(leftX, 82, 'A MOTORCYCLE ADVENTURE', {
       fontFamily: FONTS.hud,
       fontSize: '20px',
       fontStyle: 'bold',
@@ -69,49 +70,50 @@ export class MainMenuScene extends Phaser.Scene {
       letterSpacing: 6
     });
 
-    this.add.text(leftX - 4, 120, 'LAST RIDE', {
+    this.add.text(leftX - 4, 110, 'LAST RIDE', {
       fontFamily: FONTS.display,
       fontSize: '102px',
       fontStyle: 'bold',
-      color: '#ffffff',
+      color: THEME.colors.softCreamHex,
       letterSpacing: 8
     }).setShadow(0, 8, 'rgba(0,0,0,0.75)', 18);
 
-    this.add.text(leftX, 236, 'BEYOND THE HORIZON', {
+    this.add.text(leftX, 226, 'BEYOND THE HORIZON', {
       fontFamily: FONTS.hud,
       fontSize: '34px',
       fontStyle: 'bold',
-      color: '#fde68a',
+      color: THEME.colors.warmGoldHex,
       letterSpacing: 9
     }).setShadow(0, 3, 'rgba(0,0,0,0.8)', 8);
 
     const accentBar = this.add.graphics();
-    accentBar.fillStyle(COLORS.accentOrange, 1);
-    accentBar.fillRoundedRect(leftX, 294, 240, 4, 2);
+    accentBar.fillStyle(THEME.colors.racingOrange, 1);
+    accentBar.fillRoundedRect(leftX, 284, 260, 4, 2);
 
-    // Top-right player stats bar
+    // Top-Right Player Profile & Coin Balance
     const saveData = saveSystem.getData();
     createCoinBadge(this, GAME_WIDTH - 165, 68, saveData.coins);
 
-    const statsPill = this.add.graphics();
-    statsPill.fillStyle(0x0e131e, 0.85);
-    statsPill.fillRoundedRect(GAME_WIDTH - 690, 42, 395, 52, 26);
-    statsPill.lineStyle(1.5, 0x334155, 0.9);
-    statsPill.strokeRoundedRect(GAME_WIDTH - 690, 42, 395, 52, 26);
+    createPanel(this, GAME_WIDTH - 515, 68, 440, 62, {
+      fillColor: THEME.colors.deepCharcoal,
+      fillAlpha: 0.9,
+      borderColor: 0x3b4d5a,
+      radius: 31
+    });
     const photoCount = saveData.restStopData?.collectedPhotos?.length || 0;
     this.add.text(
-      GAME_WIDTH - 492,
+      GAME_WIDTH - 515,
       68,
-      `★ ${saveSystem.getTotalStars()}/45  •  PHOTOS ${photoCount}/5  •  BEST STUNT ${saveData.stuntRecords.bestStuntScore}`,
+      `RIDER KAI  •  ★ ${saveSystem.getTotalStars()}/45  •  PHOTOS ${photoCount}/5`,
       {
         fontFamily: FONTS.hud,
-        fontSize: '18px',
+        fontSize: '19px',
         fontStyle: 'bold',
-        color: '#e2e8f0'
+        color: THEME.colors.softCreamHex
       }
     ).setOrigin(0.5);
 
-    const btnX = leftX + 190;
+    const btnX = leftX + 195;
     const continueId = saveSystem.getContinueLevelId();
     const contLevel = getLevelById(continueId);
     const contChapter = getChapterById(contLevel.chapterId);
@@ -121,53 +123,50 @@ export class MainMenuScene extends Phaser.Scene {
       audioSystem.startMusic(1);
     };
 
-    createButton(this, btnX, 372, 380, 68, saveData.introSeen ? 'PLAY NEW RIDE' : 'PLAY STORY', () => {
-      startAudioAndMusic();
-      if (!saveData.introSeen) {
-        fadeToScene(this, SCENE_KEYS.STORY, { mode: 'opening', targetLevelId: 1 });
-      } else {
-        fadeToScene(this, SCENE_KEYS.STORY, { mode: 'chapter_intro', chapterId: 1, targetLevelId: 1 });
-      }
-    }, { primary: true, fontSize: 25 });
-
-    createButton(this, btnX, 456, 380, 68, 'CONTINUE', () => {
+    createButton(this, btnX, 368, 390, 68, 'CONTINUE', () => {
       startAudioAndMusic();
       fadeToScene(this, SCENE_KEYS.GAME, { levelId: continueId });
     }, {
-      fontSize: 22,
+      primary: true,
+      fontSize: 25,
       sublabel: `Ch.${contChapter.id} • Lv.${contLevel.id}: ${contLevel.name}`
     });
 
-    createButton(this, btnX, 540, 380, 68, 'ENDLESS HIGHWAY', () => {
+    createButton(this, btnX, 452, 390, 64, 'NEW GAME', () => {
+      startAudioAndMusic();
+      fadeToScene(this, SCENE_KEYS.STORY, { mode: 'opening', targetLevelId: 1 });
+    }, { fontSize: 22, sublabel: 'Prologue & Chapter 1' });
+
+    createButton(this, btnX, 532, 390, 64, 'ENDLESS HIGHWAY', () => {
       startAudioAndMusic();
       fadeToScene(this, SCENE_KEYS.ENDLESS_MENU);
     }, { fontSize: 22, sublabel: `Best: ${saveData.endlessRecords.bestDistance} m` });
 
-    createButton(this, btnX, 624, 380, 64, 'GARAGE', () => {
+    createButton(this, btnX, 612, 390, 64, 'GARAGE', () => {
       startAudioAndMusic();
       fadeToScene(this, SCENE_KEYS.GARAGE);
     }, { fontSize: 22, sublabel: 'Customize & Upgrade' });
 
-    createButton(this, btnX, 704, 380, 64, 'CHAPTERS & CAMPS', () => {
+    createButton(this, btnX, 692, 390, 64, 'CHAPTERS', () => {
       startAudioAndMusic();
-      fadeToScene(this, SCENE_KEYS.LEVEL_SELECT);
-    }, { fontSize: 22, sublabel: '15 Stages • Rest Stops' });
+      fadeToScene(this, SCENE_KEYS.CHAPTER_SELECT);
+    }, { fontSize: 22, sublabel: '5 Regions • 15 Stages' });
 
-    createButton(this, btnX, 784, 380, 60, 'SETTINGS', () => {
+    createButton(this, btnX, 772, 390, 60, 'SETTINGS', () => {
       startAudioAndMusic();
       fadeToScene(this, SCENE_KEYS.SETTINGS);
     }, { fontSize: 20 });
 
-    createButton(this, leftX + 120, 868, 240, 48, 'WATCH PROLOGUE', () => {
+    createButton(this, leftX + 125, 862, 250, 48, 'WATCH PROLOGUE', () => {
       startAudioAndMusic();
       fadeToScene(this, SCENE_KEYS.STORY, { mode: 'opening', targetLevelId: 1, replayOnly: true });
     }, { fontSize: 16 });
 
-    this.add.text(leftX, GAME_HEIGHT - 56, '"The road doesn\'t end where the map ends. Find me beyond the horizon."', {
+    this.add.text(leftX, GAME_HEIGHT - 54, '"The road doesn\'t end where the map ends. Find me beyond the horizon."', {
       fontFamily: FONTS.display,
       fontSize: '20px',
       fontStyle: 'italic',
-      color: '#cbd5e1'
+      color: THEME.colors.softCreamHex
     }).setAlpha(0.85);
 
     this.input.once('pointerdown', () => startAudioAndMusic());

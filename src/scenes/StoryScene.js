@@ -76,14 +76,14 @@ export class StoryScene extends Phaser.Scene {
     }).setOrigin(0.5).setVisible(false);
 
     // Narrative panel at bottom
-    createPanel(this, GAME_WIDTH / 2, GAME_HEIGHT - 210, 1480, 260, {
+    createPanel(this, GAME_WIDTH / 2, GAME_HEIGHT - 208, 1480, 275, {
       fillColor: 0x0b101a,
       fillAlpha: 0.9,
       borderColor: 0x334155,
       radius: 16
     });
 
-    this.chapterTag = this.add.text(275, GAME_HEIGHT - 308, '', {
+    this.chapterTag = this.add.text(275, GAME_HEIGHT - 322, '', {
       fontFamily: FONTS.hud,
       fontSize: '24px',
       fontStyle: 'bold',
@@ -91,19 +91,19 @@ export class StoryScene extends Phaser.Scene {
       letterSpacing: 4
     });
 
-    this.storyText = this.add.text(275, GAME_HEIGHT - 266, '', {
+    this.storyText = this.add.text(275, GAME_HEIGHT - 284, '', {
       fontFamily: FONTS.body,
-      fontSize: '25px',
+      fontSize: '22px',
       color: '#f1f5f9',
-      lineSpacing: 10,
+      lineSpacing: 8,
       wordWrap: { width: 1350 }
     });
 
-    this.briefingText = this.add.text(275, GAME_HEIGHT - 146, '', {
+    this.briefingText = this.add.text(275, GAME_HEIGHT - 144, '', {
       fontFamily: FONTS.hud,
-      fontSize: '21px',
+      fontSize: '20px',
       color: '#fde68a',
-      wordWrap: { width: 1120 }
+      wordWrap: { width: 1100 }
     });
 
     this.nextBtn = createButton(this, GAME_WIDTH - 340, GAME_HEIGHT - 118, 220, 56, 'CONTINUE', () => {
@@ -181,7 +181,7 @@ export class StoryScene extends Phaser.Scene {
 
     if (this.typeTimer) this.typeTimer.remove(false);
     this.typeTimer = this.time.addEvent({
-      delay: 18,
+      delay: 12,
       repeat: Math.max(0, this.fullText.length - 1),
       callback: () => {
         this.charPos += 1;

@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { FONTS, GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../config/constants.js';
+import { THEME } from '../config/theme.js';
 import { audioSystem } from '../systems/AudioSystem.js';
-import { createButton, createPanel } from '../ui/UIHelper.js';
+import { saveSystem } from '../systems/SaveSystem.js';
+import { createButton, createPanel, showToast } from '../ui/UIComponents.js';
 
 export class PauseScene extends Phaser.Scene {
   constructor() {
@@ -18,35 +20,37 @@ export class PauseScene extends Phaser.Scene {
   create() {
     audioSystem.updateEngine(0, false, false, true);
 
-    this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x05080f, 0.72);
-    createPanel(this, GAME_WIDTH / 2, GAME_HEIGHT / 2, 540, 560, {
-      fillColor: 0x0f1624,
+    this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x05080c, 0.76);
+    createPanel(this, GAME_WIDTH / 2, GAME_HEIGHT / 2, 580, 620, {
+      fillColor: THEME.colors.deepCharcoal,
       fillAlpha: 0.96,
-      borderColor: 0xf58220
+      borderColor: THEME.colors.racingOrange
     });
 
-    this.add.text(GAME_WIDTH / 2, 320, 'RIDE PAUSED', {
+    this.add.text(GAME_WIDTH / 2, 290, 'RIDE PAUSED', {
       fontFamily: FONTS.display,
       fontSize: '44px',
       fontStyle: 'bold',
-      color: '#ffffff',
+      color: THEME.colors.softCreamHex,
       letterSpacing: 4
     }).setOrigin(0.5);
 
-    this.add.text(GAME_WIDTH / 2, 372, this.levelName, {
+    this.add.text(GAME_WIDTH / 2, 344, this.levelName, {
       fontFamily: FONTS.hud,
       fontSize: '21px',
-      color: '#f58220'
+      color: THEME.colors.racingOrangeHex
     }).setOrigin(0.5);
 
     const resumeGame = () => {
+      const gs = this.scene.get(SCENE_KEYS.GAME);
+      gs?.touchControls?.rebuild();
       this.scene.resume(SCENE_KEYS.GAME);
       this.scene.stop();
     };
 
-    createButton(this, GAME_WIDTH / 2, 448, 360, 62, 'RESUME', resumeGame, { primary: true, fontSize: 23 });
+    createButton(this, GAME_WIDTH / 2, 422, 390, 62, 'RESUME', resumeGame, { primary: true, fontSize: 23 });
 
-    createButton(this, GAME_WIDTH / 2, 524, 360, 58, 'RESTART LEVEL', () => {
+    createButton(this, GAME_WIDTH / 2, 498, 390, 56, 'RESTART LEVEL', () => {
       this.scene.stop(SCENE_KEYS.GAME);
       this.scene.start(SCENE_KEYS.GAME, {
         levelId: this.levelId,
@@ -55,19 +59,23 @@ export class PauseScene extends Phaser.Scene {
       });
     }, { fontSize: 20 });
 
-    createButton(this, GAME_WIDTH / 2, 598, 360, 58, 'GARAGE', () => {
+    const curLayout = (saveSystem.getData().settings.controlLayout || 'standard').toUpperCase();
+    const layoutBtn = createButton(this, GAME_WIDTH / 2, 570, 390, 56, `CONTROL LAYOUT: ${curLayout}`, () => {
+      const order = ['standard', 'swapped', 'compact'];
+      const cur = saveSystem.getData().settings.controlLayout || 'standard';
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      saveSystem.updateSetting('controlLayout', next);
+      layoutBtn.setLabel(`CONTROL LAYOUT: ${next.toUpperCase()}`);
+      showToast(this, `Layout switched to ${next.toUpperCase()}`);
+    }, { fontSize: 18 });
+
+    createButton(this, GAME_WIDTH / 2, 642, 390, 56, 'SETTINGS', () => {
       audioSystem.stopEngine();
       this.scene.stop(SCENE_KEYS.GAME);
-      this.scene.start(SCENE_KEYS.GARAGE);
+      this.scene.start(SCENE_KEYS.SETTINGS);
     }, { fontSize: 20 });
 
-    createButton(this, GAME_WIDTH / 2, 672, 360, 58, 'CHAPTERS', () => {
-      audioSystem.stopEngine();
-      this.scene.stop(SCENE_KEYS.GAME);
-      this.scene.start(SCENE_KEYS.LEVEL_SELECT);
-    }, { fontSize: 20 });
-
-    createButton(this, GAME_WIDTH / 2, 746, 360, 56, 'MAIN MENU', () => {
+    createButton(this, GAME_WIDTH / 2, 714, 390, 56, 'MAIN MENU', () => {
       audioSystem.stopEngine();
       this.scene.stop(SCENE_KEYS.GAME);
       this.scene.start(SCENE_KEYS.MAIN_MENU);

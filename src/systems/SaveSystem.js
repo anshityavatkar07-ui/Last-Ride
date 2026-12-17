@@ -53,8 +53,17 @@ const DEFAULT_SAVE = {
   settings: {
     musicVolume: 0.65,
     sfxVolume: 0.85,
+    muted: false,
+    graphicsQuality: 'high', // 'low' | 'medium' | 'high'
     cameraShake: true,
-    showControlsHint: true
+    showControlsHint: true,
+    landscapeGuidance: true,
+    resolutionScale: 'fit', // 'fit' | 'fill'
+    controlLayout: 'standard', // 'standard' | 'swapped' | 'compact'
+    buttonScale: 1.0,
+    buttonOpacity: 0.78,
+    vibration: true,
+    touchMode: 'auto' // 'auto' | 'always' | 'off'
   }
 };
 

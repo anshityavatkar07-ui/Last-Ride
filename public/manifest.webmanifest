@@ -1,0 +1,26 @@
+{
+  "name": "LAST RIDE: Beyond the Horizon",
+  "short_name": "LAST RIDE",
+  "description": "2D side-scrolling motorcycle adventure racing across five scenic environments.",
+  "start_url": "/Last-Ride/",
+  "scope": "/Last-Ride/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "theme_color": "#111820",
+  "background_color": "#111820",
+  "categories": ["games", "racing"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

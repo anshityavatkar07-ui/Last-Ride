@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
 import { COLORS, FONTS, GAME_HEIGHT, GAME_WIDTH, SCENE_KEYS } from '../config/constants.js';
+import { THEME } from '../config/theme.js';
+import { createButton } from '../ui/UIComponents.js';
 
 export class PreloadScene extends Phaser.Scene {
   constructor() {
@@ -7,18 +9,20 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload() {
+    this.loadErrors = 0;
+
     const bg = this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, 'menu_bg');
     bg.setDisplaySize(GAME_WIDTH, GAME_HEIGHT);
     bg.setAlpha(0.28);
 
-    const overlay = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x070a10, 0.72);
+    const overlay = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, THEME.colors.deepCharcoal, 0.78);
     overlay.setDepth(1);
 
     this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 120, 'LAST RIDE', {
       fontFamily: FONTS.display,
       fontSize: '78px',
       fontStyle: 'bold',
-      color: '#ffffff',
+      color: THEME.colors.softCreamHex,
       letterSpacing: 10
     }).setOrigin(0.5).setDepth(2);
 
@@ -35,9 +39,9 @@ export class PreloadScene extends Phaser.Scene {
     const barY = GAME_HEIGHT / 2 + 45;
 
     const barBg = this.add.graphics().setDepth(2);
-    barBg.fillStyle(0x161e2e, 0.95);
+    barBg.fillStyle(THEME.colors.darkSlate, 0.95);
     barBg.fillRoundedRect(barX, barY, barW, barH, 7);
-    barBg.lineStyle(1.5, 0x334155, 0.9);
+    barBg.lineStyle(1.5, 0x3b4d5a, 0.9);
     barBg.strokeRoundedRect(barX, barY, barW, barH, 7);
 
     const barFill = this.add.graphics().setDepth(3);
@@ -49,15 +53,20 @@ export class PreloadScene extends Phaser.Scene {
 
     this.load.on('progress', (val) => {
       barFill.clear();
-      barFill.fillStyle(COLORS.accentOrange, 1);
+      barFill.fillStyle(THEME.colors.racingOrange, 1);
       barFill.fillRoundedRect(barX + 2, barY + 2, Math.max(12, (barW - 4) * val), barH - 4, 5);
+      window.dispatchEvent(new CustomEvent('last-ride-load-progress', { detail: val }));
     });
 
     this.load.on('fileprogress', (file) => {
       statusText.setText(`Loading ${file.key}...`);
     });
 
-    // Chapter key art + parallax layers
+    this.load.on('loaderror', (file) => {
+      this.loadErrors += 1;
+      statusText.setText(`Failed loading ${file.key}.`).setColor('#fca5a5');
+    });
+
     for (let i = 1; i <= 5; i++) {
       this.load.image(`ch${i}_key`, `assets/backgrounds/ch${i}_key.jpg`);
       this.load.image(`ch${i}_far`, `assets/backgrounds/ch${i}_far.jpg`);
@@ -65,7 +74,6 @@ export class PreloadScene extends Phaser.Scene {
     }
     this.load.image('fg_roadside', 'assets/backgrounds/fg_roadside.png');
 
-    // Characters & Bike
     this.load.image('kai_portrait', 'assets/characters/kai_portrait.png');
     this.load.image('kai_hero', 'assets/characters/kai_hero.png');
     this.load.image('shadow07_garage', 'assets/sprites/shadow07_garage.png');
@@ -79,13 +87,11 @@ export class PreloadScene extends Phaser.Scene {
       frameHeight: 256
     });
 
-    // Collectibles
     this.load.image('item_coin', 'assets/collectibles/coin.png');
     this.load.image('item_fuel', 'assets/collectibles/fuel_can.png');
     this.load.image('item_nitro', 'assets/collectibles/nitro_bottle.png');
     this.load.image('item_key', 'assets/collectibles/mystery_key.png');
 
-    // Obstacles
     const obsKeys = [
       'rock', 'boulder', 'crate', 'broken_fence',
       'barrier', 'cone', 'oil_spill', 'broken_bridge',
@@ -95,7 +101,6 @@ export class PreloadScene extends Phaser.Scene {
       this.load.image(`obs_${k}`, `assets/obstacles/${k}.png`);
     });
 
-    // VFX Spritesheet
     this.load.spritesheet('vfx_sheet', 'assets/vfx/vfx_sheet.png', {
       frameWidth: 256,
       frameHeight: 256
@@ -103,12 +108,28 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   create() {
+    if (this.loadErrors > 0) {
+      this.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 + 120, 'Some game assets failed to load. Check connection and retry.', {
+        fontFamily: FONTS.body,
+        fontSize: '18px',
+        color: '#fca5a5'
+      }).setOrigin(0.5).setDepth(5);
+      createButton(this, GAME_WIDTH / 2, GAME_HEIGHT / 2 + 185, 260, 56, 'RETRY LOADING', () => {
+        this.scene.restart();
+      }, { primary: true, fontSize: 19 }).setDepth(5);
+      window.dispatchEvent(new CustomEvent('last-ride-load-error'));
+      return;
+    }
+
     this.createAnimations();
     this.createProceduralTextures();
+    window.dispatchEvent(new CustomEvent('last-ride-ready'));
     this.scene.start(SCENE_KEYS.MAIN_MENU);
   }
 
   createAnimations() {
+    if (this.anims.exists('kai_cruise')) return;
+
     this.anims.create({
       key: 'kai_cruise',
       frames: this.anims.generateFrameNumbers('kai_bike', { start: 0, end: 3 }),
@@ -161,7 +182,7 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   createProceduralTextures() {
-    // Soft circular glow texture for sun shafts, collectibles & headlights
+    if (this.textures.exists('soft_glow')) return;
     const g = this.make.graphics({ x: 0, y: 0, add: false });
     for (let r = 64; r >= 4; r -= 6) {
       const alpha = ((64 - r) / 64) * 0.25;

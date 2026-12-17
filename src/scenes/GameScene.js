@@ -14,7 +14,8 @@ import { RivalController } from '../game/RivalController.js';
 import { StuntSystem } from '../game/StuntSystem.js';
 import { WeatherSystem } from '../game/WeatherSystem.js';
 import { CameraSystem } from '../game/CameraSystem.js';
-import { createButton, createPanel, fadeInScene, fadeToScene } from '../ui/UIHelper.js';
+import { TouchControls } from '../ui/TouchControls.js';
+import { createButton, createPanel, fadeInScene, fadeToScene } from '../ui/UIComponents.js';
 
 const ENDLESS_WEATHER_CYCLE = ['clear', 'fog', 'rain', 'thunderstorm', 'sandstorm', 'snow'];
 
@@ -121,8 +122,9 @@ export class GameScene extends Phaser.Scene {
         )
       : null;
 
-    // HUD
+    // HUD & Multi-touch Mobile Controls
     this.hud = new HudOverlay(this, this.level, this.chapter, this.bikeStats, { isEndless: this.isEndless });
+    this.touchControls = new TouchControls(this);
 
     // Controls
     this.setupControls();
@@ -386,13 +388,14 @@ export class GameScene extends Phaser.Scene {
 
     this.elapsedTime += dt;
 
+    const touchInput = this.touchControls.getInputState();
     const input = {
-      accelerate: this.keys.d.isDown || this.keys.right.isDown,
-      brake: this.keys.a.isDown || this.keys.left.isDown,
-      leanForward: this.keys.w.isDown || this.keys.up.isDown,
-      leanBack: this.keys.s.isDown || this.keys.down.isDown,
-      nitro: this.keys.shift.isDown,
-      jumpJustPressed: Phaser.Input.Keyboard.JustDown(this.keys.space)
+      accelerate: this.keys.d.isDown || this.keys.right.isDown || touchInput.accelerate,
+      brake: this.keys.a.isDown || this.keys.left.isDown || touchInput.brake,
+      leanForward: this.keys.w.isDown || this.keys.up.isDown || touchInput.leanForward,
+      leanBack: this.keys.s.isDown || this.keys.down.isDown || touchInput.leanBack,
+      nitro: this.keys.shift.isDown || touchInput.nitro,
+      jumpJustPressed: Phaser.Input.Keyboard.JustDown(this.keys.space) || touchInput.jumpJustPressed
     };
 
     // Update Bike Physics

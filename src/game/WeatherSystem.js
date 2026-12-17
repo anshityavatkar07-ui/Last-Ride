@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { FONTS, GAME_HEIGHT, GAME_WIDTH } from '../config/constants.js';
 import { audioSystem } from '../systems/AudioSystem.js';
+import { saveSystem } from '../systems/SaveSystem.js';
 
 const WEATHER_SPECS = {
   clear: {
@@ -196,9 +197,17 @@ export class WeatherSystem {
   }
 
   configureParticles(type) {
+    const gfx = saveSystem.getData().settings.graphicsQuality || 'high';
+    const density = gfx === 'low' ? 0.35 : gfx === 'medium' ? 0.65 : 1.0;
+    const maxRain = Math.round((type === 'thunderstorm' ? 95 : 72) * density);
+    const maxSnow = Math.round(70 * density);
+    const maxSand = Math.round(85 * density);
+    const maxFog = Math.round(28 * density);
+    const maxClear = Math.round(22 * density);
+
     this.particles.forEach((p, idx) => {
       if (type === 'rain' || type === 'thunderstorm') {
-        const active = type === 'thunderstorm' || idx < 72;
+        const active = idx < maxRain;
         p.node.setVisible(active);
         p.node.setSize(2, type === 'thunderstorm' ? 28 : 22);
         p.node.setFillStyle(0xbae6fd, type === 'thunderstorm' ? 0.56 : 0.42);
@@ -206,28 +215,28 @@ export class WeatherSystem {
         p.vx = type === 'thunderstorm' ? -340 : -220;
         p.vy = type === 'thunderstorm' ? 1150 : 940;
       } else if (type === 'snow') {
-        p.node.setVisible(idx < 70);
+        p.node.setVisible(idx < maxSnow);
         p.node.setSize(p.size * 1.9, p.size * 1.9);
         p.node.setFillStyle(0xffffff, 0.72);
         p.node.setRotation(0);
         p.vx = -130 - (idx % 4) * 28;
         p.vy = 140 + (idx % 5) * 26;
       } else if (type === 'sandstorm') {
-        p.node.setVisible(idx < 85);
+        p.node.setVisible(idx < maxSand);
         p.node.setSize(p.size * 3.5, p.size * 1.2);
         p.node.setFillStyle(0xfdba74, 0.42);
         p.node.setRotation(0.05);
         p.vx = -620 - (idx % 5) * 80;
         p.vy = 40 + (idx % 3) * 25;
       } else if (type === 'fog') {
-        p.node.setVisible(idx < 28);
+        p.node.setVisible(idx < maxFog);
         p.node.setSize(p.size * 3.5, p.size * 2.2);
         p.node.setFillStyle(0xe2e8f0, 0.18);
         p.node.setRotation(0);
         p.vx = -48;
         p.vy = -8;
       } else {
-        p.node.setVisible(idx < 22);
+        p.node.setVisible(idx < maxClear);
         p.node.setSize(p.size * 1.2, p.size * 1.2);
         p.node.setFillStyle(0xfde68a, 0.28);
         p.node.setRotation(0);
